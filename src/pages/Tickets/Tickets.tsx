@@ -3,9 +3,16 @@ import './Tickets.css';
 import { useEventos } from '../../hooks/useEventos';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api/api';
+import { useAuth } from '../../context/AuthContext';
 
 // UI Components
 import Skeleton from '../../components/UI/Skeleton/Skeleton';
+import PurchaseAlertModal, {
+  INITIAL_PURCHASE_ALERT,
+  PurchaseAlertState,
+  buildAuthRequiredAlert,
+  buildPurchaseErrorAlert,
+} from '../../components/UI/PurchaseAlertModal/PurchaseAlertModal';
 
 // Global Components
 import TicketTierCard from '../../components/Cards/TicketTierCard/TicketTierCard';
@@ -14,10 +21,17 @@ import { safeRedirectToCheckout } from '../../utils/security';
 
 const Tickets = () => {
   const navigate = useNavigate();
+  const { isLogged } = useAuth();
   const { eventos, loading, error } = useEventos();
   const [processingId, setProcessingId] = useState<number | null>(null);
+  const [purchaseAlert, setPurchaseAlert] = useState<PurchaseAlertState>(INITIAL_PURCHASE_ALERT);
 
   const handleBuy = async (eventoId: number, tipoId: number, cantidad: number) => {
+    if (!isLogged) {
+      setPurchaseAlert(buildAuthRequiredAlert(false));
+      return;
+    }
+
     try {
       setProcessingId(tipoId);
       const response = await api.post('api/ventas/comprar', {
@@ -29,17 +43,23 @@ const Tickets = () => {
         ]
       });
 
-      const redirected = safeRedirectToCheckout(response.data?.checkoutUrl);
+      const checkoutUrl = response.data?.checkoutUrl
+        || response.data?.init_point
+        || response.data?.sandbox_init_point
+        || response.data?.sandboxInitPoint;
+
+      const redirected = safeRedirectToCheckout(checkoutUrl);
       if (!redirected) {
-        alert("No se pudo iniciar el proceso de pago seguro. Verifica la configuración.");
+        setPurchaseAlert({
+          isOpen: true,
+          type: 'error',
+          title: 'No se pudo iniciar el pago',
+          reason: 'El sistema no recibió un enlace de pago válido desde Mercado Pago.',
+          detail: 'No se realizó ningún cobro. Intentá nuevamente o contactá al soporte.',
+        });
       }
     } catch (err: any) {
-      if (err.response?.status === 401) {
-        alert("Tu sesión ha expirado. Por favor, ingresa de nuevo.");
-        navigate('/login');
-      } else {
-        alert("Error al procesar el pago.");
-      }
+      setPurchaseAlert(buildPurchaseErrorAlert(err, isLogged));
     } finally {
       setProcessingId(null);
     }
@@ -121,6 +141,18 @@ const Tickets = () => {
           <p className="no-events">No hay eventos disponibles por el momento.</p>
         )}
       </div>
+      <PurchaseAlertModal
+        alert={purchaseAlert}
+        onClose={() => setPurchaseAlert(INITIAL_PURCHASE_ALERT)}
+        onGoToLogin={() => {
+          setPurchaseAlert(INITIAL_PURCHASE_ALERT);
+          navigate('/login');
+        }}
+        onGoToRegister={() => {
+          setPurchaseAlert(INITIAL_PURCHASE_ALERT);
+          navigate('/registro');
+        }}
+      />
     </div>
   );
 };

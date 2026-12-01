@@ -4,11 +4,18 @@ import { useEventos } from '../../hooks/useEventos';
 import { useArtistas } from '../../hooks/useArtistas';
 import { useGaleria } from '../../hooks/useGaleria';
 import { useNavigate } from 'react-router-dom';
-import { Images } from 'lucide-react';
+import { Images, Lock, LogIn } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 // UI Components
 import Button from '../../components/UI/Button/Button';
 import Skeleton from '../../components/UI/Skeleton/Skeleton';
+import PurchaseAlertModal, {
+    INITIAL_PURCHASE_ALERT,
+    PurchaseAlertState,
+    buildAuthRequiredAlert,
+    buildPurchaseErrorAlert,
+} from '../../components/UI/PurchaseAlertModal/PurchaseAlertModal';
 
 // Global Components
 import EventCard, { EventCardSkeleton } from '../../components/Cards/EventCard/EventCard';
@@ -24,6 +31,7 @@ import { Artista, Evento } from '../../types';
 // --- COMPONENTE PRINCIPAL ---
 
 const Home = () => {
+    const { isLogged } = useAuth();
     const { eventos, loading } = useEventos();
     const { artistas, loading: loadingArtistas } = useArtistas();
     const { media, loading: loadingMedia } = useGaleria(6);
@@ -34,6 +42,7 @@ const Home = () => {
     const [selectedEvento, setSelectedEvento] = React.useState<Evento | null>(null);
     const [processingId, setProcessingId] = React.useState<number | null>(null);
     const [nextEventoArtistas, setNextEventoArtistas] = React.useState<Artista[]>([]);
+    const [purchaseAlert, setPurchaseAlert] = React.useState<PurchaseAlertState>(INITIAL_PURCHASE_ALERT);
 
     // useRef for professional scrolling
     const eventosRef = useRef<HTMLDivElement>(null);
@@ -48,6 +57,11 @@ const Home = () => {
     };
 
     const handleBuyTicket = async (eventoId: number, tipoId: number, cantidad: number) => {
+        if (!isLogged) {
+            setPurchaseAlert(buildAuthRequiredAlert(false));
+            return;
+        }
+
         try {
             setProcessingId(tipoId);
             const response = await api.post('api/ventas/comprar', {
@@ -67,15 +81,16 @@ const Home = () => {
 
             const redirected = safeRedirectToCheckout(checkoutUrl);
             if (!redirected) {
-                alert("No se pudo iniciar el proceso de pago seguro. Verifica la configuración.");
+                setPurchaseAlert({
+                    isOpen: true,
+                    type: 'error',
+                    title: 'No se pudo iniciar el pago',
+                    reason: 'El sistema no recibió un enlace de pago válido desde Mercado Pago.',
+                    detail: 'No se realizó ningún cobro. Intentá nuevamente o contactá al soporte.',
+                });
             }
         } catch (err: any) {
-            if (err.response?.status === 401) {
-                alert("Debes iniciar sesión para comprar tickets.");
-                navigate('/login');
-            } else {
-                alert("Ocurrió un error al procesar la compra. Inténtalo de nuevo.");
-            }
+            setPurchaseAlert(buildPurchaseErrorAlert(err, isLogged));
         } finally {
             setProcessingId(null);
         }
@@ -365,6 +380,29 @@ const Home = () => {
                             <h3>{selectedEvento.titulo}</h3>
                         </div>
 
+                        {!isLogged && (
+                            <div className="modal-auth-banner" role="alert">
+                                <div className="modal-auth-banner-icon">
+                                    <Lock size={22} />
+                                </div>
+                                <div className="modal-auth-banner-content">
+                                    <strong>Iniciá sesión para poder comprar</strong>
+                                    <p>Necesitás una cuenta activa para recibir tus entradas y tu código QR.</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    className="modal-auth-banner-btn"
+                                    onClick={() => {
+                                        setIsTicketModalOpen(false);
+                                        navigate('/login');
+                                    }}
+                                >
+                                    <LogIn size={16} />
+                                    Iniciar Sesión
+                                </button>
+                            </div>
+                        )}
+
                         <div className="tiers-grid mini">
                             {selectedEvento.tiposTickets && selectedEvento.tiposTickets.length > 0 ? (() => {
                                 const sortedTiers = [...selectedEvento.tiposTickets].sort((a, b) => (a.precio || 0) - (b.precio || 0));
@@ -388,6 +426,22 @@ const Home = () => {
                     </div>
                 )}
             </Modal>
+
+            {/* AVISO NOTORIO DE COMPRA / SESIÓN REQUERIDA */}
+            <PurchaseAlertModal
+                alert={purchaseAlert}
+                onClose={() => setPurchaseAlert(INITIAL_PURCHASE_ALERT)}
+                onGoToLogin={() => {
+                    setPurchaseAlert(INITIAL_PURCHASE_ALERT);
+                    setIsTicketModalOpen(false);
+                    navigate('/login');
+                }}
+                onGoToRegister={() => {
+                    setPurchaseAlert(INITIAL_PURCHASE_ALERT);
+                    setIsTicketModalOpen(false);
+                    navigate('/registro');
+                }}
+            />
         </div>
     );
 };

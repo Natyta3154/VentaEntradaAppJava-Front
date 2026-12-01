@@ -1,0 +1,285 @@
+.purchase-alert-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(5, 5, 10, 0.88);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: purchaseAlertFadeIn 0.22s ease-out;
+}
+
+.purchase-alert-card {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  background: linear-gradient(160deg, #16161f 0%, #0b0b10 100%);
+  border-radius: 22px;
+  padding: 36px 28px 28px;
+  text-align: center;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.75);
+  animation: purchaseAlertPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.purchase-alert-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+
+.purchase-alert-card.is-auth {
+  border: 1px solid rgba(139, 92, 246, 0.55);
+  box-shadow:
+    0 25px 65px rgba(0, 0, 0, 0.8),
+    0 0 40px rgba(139, 92, 246, 0.22);
+}
+
+.purchase-alert-card.is-auth::before {
+  background: linear-gradient(90deg, #8b5cf6, #d946ef, #ffaa00);
+}
+
+.purchase-alert-card.is-error {
+  border: 1px solid rgba(255, 71, 87, 0.55);
+  box-shadow:
+    0 25px 65px rgba(0, 0, 0, 0.8),
+    0 0 40px rgba(255, 71, 87, 0.2);
+}
+
+.purchase-alert-card.is-error::before {
+  background: linear-gradient(90deg, #ff4757, #ff6b81, #ffa502);
+}
+
+.purchase-alert-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.purchase-alert-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.purchase-alert-icon-ring {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.purchase-alert-icon-ring.is-auth {
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.32) 0%, rgba(217, 70, 239, 0.12) 100%);
+  border: 2px solid rgba(167, 139, 250, 0.75);
+  color: #e9d5ff;
+  box-shadow: 0 0 30px rgba(139, 92, 246, 0.45);
+}
+
+.purchase-alert-icon-ring.is-error {
+  background: radial-gradient(circle, rgba(255, 71, 87, 0.3) 0%, rgba(255, 165, 2, 0.12) 100%);
+  border: 2px solid rgba(255, 71, 87, 0.75);
+  color: #ff8a95;
+  box-shadow: 0 0 30px rgba(255, 71, 87, 0.4);
+}
+
+.purchase-alert-badge {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.purchase-alert-badge.is-auth {
+  background: rgba(139, 92, 246, 0.2);
+  color: #c4b5fd;
+  border: 1px solid rgba(139, 92, 246, 0.45);
+}
+
+.purchase-alert-badge.is-error {
+  background: rgba(255, 71, 87, 0.18);
+  color: #ff8a95;
+  border: 1px solid rgba(255, 71, 87, 0.45);
+}
+
+.purchase-alert-title {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  line-height: 1.25;
+  margin-bottom: 18px;
+}
+
+.purchase-alert-reason-box {
+  text-align: left;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 24px;
+}
+
+.purchase-alert-reason-box.is-auth {
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-left: 4px solid #a855f7;
+}
+
+.purchase-alert-reason-box.is-error {
+  background: rgba(255, 71, 87, 0.1);
+  border: 1px solid rgba(255, 71, 87, 0.3);
+  border-left: 4px solid #ff4757;
+}
+
+.purchase-alert-reason-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 6px;
+}
+
+.purchase-alert-reason-text {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #f8fafc;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.purchase-alert-detail-text {
+  font-size: 0.85rem;
+  color: rgba(248, 250, 252, 0.72);
+  line-height: 1.45;
+  margin: 8px 0 0;
+}
+
+.purchase-alert-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.purchase-alert-btn-primary,
+.purchase-alert-btn-secondary,
+.purchase-alert-btn-error,
+.purchase-alert-btn-ghost {
+  width: 100%;
+  border-radius: 12px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.purchase-alert-btn-primary {
+  padding: 14px 20px;
+  font-size: 0.92rem;
+  border: none;
+  color: #ffffff;
+  background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
+  box-shadow: 0 10px 25px rgba(139, 92, 246, 0.4);
+}
+
+.purchase-alert-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(217, 70, 239, 0.5);
+}
+
+.purchase-alert-btn-secondary {
+  padding: 12px 20px;
+  font-size: 0.88rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.purchase-alert-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateY(-1px);
+}
+
+.purchase-alert-btn-error {
+  padding: 14px 20px;
+  font-size: 0.92rem;
+  border: none;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ff4757 0%, #e11d48 100%);
+  box-shadow: 0 10px 25px rgba(255, 71, 87, 0.35);
+}
+
+.purchase-alert-btn-error:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(255, 71, 87, 0.45);
+}
+
+.purchase-alert-btn-ghost {
+  padding: 10px 16px;
+  font-size: 0.84rem;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 600;
+}
+
+.purchase-alert-btn-ghost:hover {
+  color: #ffffff;
+}
+
+@keyframes purchaseAlertFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes purchaseAlertPop {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .purchase-alert-card {
+    padding: 30px 20px 22px;
+  }
+
+  .purchase-alert-title {
+    font-size: 1.25rem;
+  }
+}

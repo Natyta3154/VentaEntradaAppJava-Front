@@ -28,6 +28,14 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
     (response) => response,
     (error) => {
+        const requestUrl = error.config?.url || '';
+        const isCompraRequest = requestUrl.includes('api/ventas/comprar');
+
+        if (isCompraRequest) {
+            // El flujo de compra muestra su propio modal detallado con el motivo
+            return Promise.reject(error);
+        }
+
         if (error.response) {
             const status = error.response.status;
             switch (status) {
