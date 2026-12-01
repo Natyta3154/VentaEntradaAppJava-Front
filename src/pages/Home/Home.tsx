@@ -59,11 +59,11 @@ const Home = () => {
                 ]
             });
 
-            // Mercado Pago: Usar URL provista de forma validada y segura
-            const checkoutUrl = response.data.sandbox_init_point 
-                || response.data.sandboxInitPoint 
-                || response.data.checkoutUrl 
-                || response.data.init_point;
+            // Mercado Pago: Priorizar siempre checkoutUrl decidida por el backend
+            const checkoutUrl = response.data.checkoutUrl
+                || response.data.init_point
+                || response.data.sandbox_init_point
+                || response.data.sandboxInitPoint;
 
             const redirected = safeRedirectToCheckout(checkoutUrl);
             if (!redirected) {

@@ -25,6 +25,7 @@ const Dashboard = lazy(() => import('./pages/Admin/Dashboard/Dashboard'));
 const EventosList = lazy(() => import('./pages/Admin/Eventos/EventosList'));
 const UsuariosList = lazy(() => import('./pages/Admin/Usuarios/UsuariosList'));
 const VentasList = lazy(() => import('./pages/Admin/Ventas/VentasList'));
+const ValidacionesList = lazy(() => import('./pages/Admin/Validaciones/ValidacionesList'));
 const ArtistasList = lazy(() => import('./pages/Admin/Artistas/ArtistasList'));
 const GaleriaList = lazy(() => import('./pages/Admin/Galeria/GaleriaList'));
 const ContactosList = lazy(() => import('./pages/Admin/Contactos/ContactosList'));
@@ -123,6 +124,7 @@ function App() {
                 <Route path="artistas" element={<ArtistasList />} />
                 <Route path="usuarios" element={<UsuariosList />} />
                 <Route path="ventas" element={<VentasList />} />
+                <Route path="validaciones" element={<ValidacionesList />} />
                 <Route path="galeria" element={<GaleriaList />} />
                 <Route path="contactos" element={<ContactosList />} />
               </Route>

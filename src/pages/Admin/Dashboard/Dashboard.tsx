@@ -32,12 +32,12 @@ const Dashboard = () => {
             try {
                 const [m, o, a] = await Promise.all([
                     dashboardService.getMetrics(),
-                    dashboardService.getOcupacionEventos(),
-                    dashboardService.getAlertasStock()
+                    dashboardService.getOcupacionEventos().catch(() => []),
+                    dashboardService.getAlertasStock().catch(() => [])
                 ]);
                 setMetrics(m);
-                setOcupacion(o);
-                setAlertas(a);
+                setOcupacion(Array.isArray(o) ? o : []);
+                setAlertas(Array.isArray(a) ? a : []);
             } catch (error) {
                 console.error("Error loading dashboard data", error);
             } finally {
@@ -47,7 +47,7 @@ const Dashboard = () => {
         fetchDashboardData();
     }, []);
 
-    const formatCurrency = (val: number) => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(val);
+    const formatCurrency = (val?: number) => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(val || 0);
 
     return (
         <div className="p-6 text-gray-200 animate-in fade-in duration-500">
